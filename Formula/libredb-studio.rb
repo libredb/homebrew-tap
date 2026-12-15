@@ -15,7 +15,7 @@ class LibredbStudio < Formula
   # characters, forbids a leading article and forbids the formula name.
   desc "Web-based SQL IDE for SQL, NoSQL, analytics and search engines"
   homepage "https://github.com/libredb/libredb-studio"
-  version "2.0.0"
+  version "2.1.0"
   license "MIT"
 
   # The standalone payload runs under Node and ships a better-sqlite3 native
@@ -28,23 +28,23 @@ class LibredbStudio < Formula
 
   on_macos do
     on_intel do
-      url "https://github.com/libredb/libredb-studio/releases/download/2.0.0/libredb-studio-standalone-2.0.0-darwin-x64.tar.gz"
-      sha256 "c27d16ea3a74be68f74cac73f0ffa6768a7bb536469e9d4ce97117ff38471c0b"
+      url "https://github.com/libredb/libredb-studio/releases/download/2.1.0/libredb-studio-standalone-2.1.0-darwin-x64.tar.gz"
+      sha256 "04b36dca55fc9be3b29d3e0317f867bb322efe0da6598122e6d099a30179ff5e"
     end
     on_arm do
-      url "https://github.com/libredb/libredb-studio/releases/download/2.0.0/libredb-studio-standalone-2.0.0-darwin-arm64.tar.gz"
-      sha256 "b24450f66c34d446cab8eedfee4cd36aacb59ec5ae55d5ad1203e985574e801e"
+      url "https://github.com/libredb/libredb-studio/releases/download/2.1.0/libredb-studio-standalone-2.1.0-darwin-arm64.tar.gz"
+      sha256 "6e59c3e87e2280999d2c48f79ed6d8d122bf92374d5a4ff7adaf084a4d688db4"
     end
   end
 
   on_linux do
     on_intel do
-      url "https://github.com/libredb/libredb-studio/releases/download/2.0.0/libredb-studio-standalone-2.0.0-linux-x64.tar.gz"
-      sha256 "e8481d540fe82165e4ae86112f999ac8b693816415e68e5ea9c808fe7e1f59a3"
+      url "https://github.com/libredb/libredb-studio/releases/download/2.1.0/libredb-studio-standalone-2.1.0-linux-x64.tar.gz"
+      sha256 "1056a3c54b8bef6af8d40564c2781c7c32c84820a75ec438246dd23aca91f552"
     end
     on_arm do
-      url "https://github.com/libredb/libredb-studio/releases/download/2.0.0/libredb-studio-standalone-2.0.0-linux-arm64.tar.gz"
-      sha256 "65f91d8edcd0da3b91e44be876bb16ea5cac0bdd61609a3c1a5a790a4b4d48fe"
+      url "https://github.com/libredb/libredb-studio/releases/download/2.1.0/libredb-studio-standalone-2.1.0-linux-arm64.tar.gz"
+      sha256 "a9ab4a3b656f950123506d85d265c3cde7d402dbb006fe458c2906a0982383bf"
     end
   end
 
@@ -115,6 +115,12 @@ class LibredbStudio < Formula
       if [ "$(uname -s)" = "Linux" ] && [ -z "${GLIBC_TUNABLES+set}" ]; then
         export GLIBC_TUNABLES=glibc.malloc.mmap_threshold=131072
       fi
+      # V8's young generation capped at 8 MB semi-spaces: V8 otherwise grows
+      # it to 64 MB or more at start-up and after bursts of requests and
+      # keeps it resident (#3532). The flag goes first, so an operator's own
+      # NODE_OPTIONS, kept after it, still decides: inside NODE_OPTIONS the
+      # last value wins.
+      export NODE_OPTIONS="--max-semi-space-size=8${NODE_OPTIONS:+ $NODE_OPTIONS}"
       exec "#{Formula["node@24"].opt_bin}/node" "#{libexec}/server.js" "$@"
     SCRIPT
     (bin/"libredb-studio").chmod 0755
