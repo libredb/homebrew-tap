@@ -15,7 +15,7 @@ class LibredbStudio < Formula
   # characters, forbids a leading article and forbids the formula name.
   desc "Web-based SQL IDE for SQL, NoSQL, analytics and search engines"
   homepage "https://github.com/libredb/libredb-studio"
-  version "2.4.0"
+  version "2.5.0"
   license "MIT"
 
   # The standalone payload runs under Node and ships a better-sqlite3 native
@@ -28,23 +28,23 @@ class LibredbStudio < Formula
 
   on_macos do
     on_intel do
-      url "https://github.com/libredb/libredb-studio/releases/download/2.4.0/libredb-studio-standalone-2.4.0-darwin-x64.tar.gz"
-      sha256 "eddb6ca2a9959ef8e67208f119f543b47411af08b6da6d1394e82206644086c3"
+      url "https://github.com/libredb/libredb-studio/releases/download/2.5.0/libredb-studio-standalone-2.5.0-darwin-x64.tar.gz"
+      sha256 "ab29c3adfcb0b510308b482810f971b13a9ea23a6adb68c932d716c640a67c0f"
     end
     on_arm do
-      url "https://github.com/libredb/libredb-studio/releases/download/2.4.0/libredb-studio-standalone-2.4.0-darwin-arm64.tar.gz"
-      sha256 "cdb81a0bd39d47b07316483816c0b1e33715a1c54170ec57ebb4d240fdab56ea"
+      url "https://github.com/libredb/libredb-studio/releases/download/2.5.0/libredb-studio-standalone-2.5.0-darwin-arm64.tar.gz"
+      sha256 "bbd57253eef8a85a40b12aba82432df9e0963feca0b59b42f67870f6ff9cfca7"
     end
   end
 
   on_linux do
     on_intel do
-      url "https://github.com/libredb/libredb-studio/releases/download/2.4.0/libredb-studio-standalone-2.4.0-linux-x64.tar.gz"
-      sha256 "23591dc7d369ebeda7954c53a60473a1c2b847b6f5acdb9c9f1bedeb7dd5d8b0"
+      url "https://github.com/libredb/libredb-studio/releases/download/2.5.0/libredb-studio-standalone-2.5.0-linux-x64.tar.gz"
+      sha256 "408880978859bbbf5855d0ea475eb6ea14a77bfc8e69d4caa6746ac12b1e771e"
     end
     on_arm do
-      url "https://github.com/libredb/libredb-studio/releases/download/2.4.0/libredb-studio-standalone-2.4.0-linux-arm64.tar.gz"
-      sha256 "eb3f7f91f411731d33bbf9d981a43888f7cfa8bff48e51c138e5f66512890c3f"
+      url "https://github.com/libredb/libredb-studio/releases/download/2.5.0/libredb-studio-standalone-2.5.0-linux-arm64.tar.gz"
+      sha256 "d28e62c5518124f5741f54e02a070054abacc078415aa002ee8e614c1b471b66"
     end
   end
 
