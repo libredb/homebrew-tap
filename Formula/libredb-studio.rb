@@ -15,7 +15,7 @@ class LibredbStudio < Formula
   # characters, forbids a leading article and forbids the formula name.
   desc "Web-based SQL IDE for SQL, NoSQL, analytics and search engines"
   homepage "https://github.com/libredb/libredb-studio"
-  version "2.6.0"
+  version "2.7.0"
   license "MIT"
 
   # The standalone payload runs under Node and ships a better-sqlite3 native
@@ -28,23 +28,23 @@ class LibredbStudio < Formula
 
   on_macos do
     on_intel do
-      url "https://github.com/libredb/libredb-studio/releases/download/2.6.0/libredb-studio-standalone-2.6.0-darwin-x64.tar.gz"
-      sha256 "62cf2b95ab35a35074b13fa735377dc9b2bb030363d73e4a5ff4757ecc34bbb5"
+      url "https://github.com/libredb/libredb-studio/releases/download/2.7.0/libredb-studio-standalone-2.7.0-darwin-x64.tar.gz"
+      sha256 "8b0ded3bc7c43c558d43d5a5435fb7b211aa34c8c1b6a9dca18d244c4c845f93"
     end
     on_arm do
-      url "https://github.com/libredb/libredb-studio/releases/download/2.6.0/libredb-studio-standalone-2.6.0-darwin-arm64.tar.gz"
-      sha256 "8f64e3238d1eba8483d0e29c13e78e23ecd7ccbdcb73552196cfefb41335d834"
+      url "https://github.com/libredb/libredb-studio/releases/download/2.7.0/libredb-studio-standalone-2.7.0-darwin-arm64.tar.gz"
+      sha256 "dd4651fa3aaee69d1e538058713f7b8a569be3a6b0f48def4ceba21fd3c2ff84"
     end
   end
 
   on_linux do
     on_intel do
-      url "https://github.com/libredb/libredb-studio/releases/download/2.6.0/libredb-studio-standalone-2.6.0-linux-x64.tar.gz"
-      sha256 "80992c198ecd5c4fdcbd6c320b686a72a8fdb35b694374cb0a8c2615f26555b0"
+      url "https://github.com/libredb/libredb-studio/releases/download/2.7.0/libredb-studio-standalone-2.7.0-linux-x64.tar.gz"
+      sha256 "d0dd608bcefb47849841782f5b9dfd1df6ed471e29ef4d09b8221fc4fab4c2ef"
     end
     on_arm do
-      url "https://github.com/libredb/libredb-studio/releases/download/2.6.0/libredb-studio-standalone-2.6.0-linux-arm64.tar.gz"
-      sha256 "2c9a12007ebfcc307141e6bb7d91ee46fbac3e7f10cfeafa1056a6169beb4d60"
+      url "https://github.com/libredb/libredb-studio/releases/download/2.7.0/libredb-studio-standalone-2.7.0-linux-arm64.tar.gz"
+      sha256 "90ad2cb01994805c6ca1ca7c4120b3c40ae4ad4df673b87beca573a0c9118578"
     end
   end
 
@@ -95,6 +95,12 @@ class LibredbStudio < Formula
       # upgrades and both run modes share one install.
       if [ -z "${STORAGE_SQLITE_PATH:-}" ]; then
         export STORAGE_SQLITE_PATH="#{var}/libredb-studio/libredb-storage.db"
+      fi
+      # The agent's run history lies beside the storage database: the server's
+      # own default, .workflow-data, would resolve inside the versioned keg and
+      # be gone after a `brew upgrade`.
+      if [ -z "${WORKFLOW_LOCAL_DATA_DIR:-}" ]; then
+        export WORKFLOW_LOCAL_DATA_DIR="$(dirname -- "$STORAGE_SQLITE_PATH")/workflow-data"
       fi
       # Studio's bundled providers directory ships in the payload
       # (libexec/providers); a value from the environment was refused above.
