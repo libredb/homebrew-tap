@@ -15,7 +15,7 @@ class LibredbStudio < Formula
   # characters, forbids a leading article and forbids the formula name.
   desc "Web-based SQL IDE for SQL, NoSQL, analytics and search engines"
   homepage "https://github.com/libredb/libredb-studio"
-  version "2.7.0"
+  version "2.8.0"
   license "MIT"
 
   # The standalone payload runs under Node and ships a better-sqlite3 native
@@ -28,23 +28,23 @@ class LibredbStudio < Formula
 
   on_macos do
     on_intel do
-      url "https://github.com/libredb/libredb-studio/releases/download/2.7.0/libredb-studio-standalone-2.7.0-darwin-x64.tar.gz"
-      sha256 "8b0ded3bc7c43c558d43d5a5435fb7b211aa34c8c1b6a9dca18d244c4c845f93"
+      url "https://github.com/libredb/libredb-studio/releases/download/2.8.0/libredb-studio-standalone-2.8.0-darwin-x64.tar.gz"
+      sha256 "5db1716d7bcf841466908a5d2d4af2a2ed4d5171f1fd852a48106f947c92958b"
     end
     on_arm do
-      url "https://github.com/libredb/libredb-studio/releases/download/2.7.0/libredb-studio-standalone-2.7.0-darwin-arm64.tar.gz"
-      sha256 "dd4651fa3aaee69d1e538058713f7b8a569be3a6b0f48def4ceba21fd3c2ff84"
+      url "https://github.com/libredb/libredb-studio/releases/download/2.8.0/libredb-studio-standalone-2.8.0-darwin-arm64.tar.gz"
+      sha256 "d1301aa4c8a0dbb0373f05e86bb646c678060b55f7080ca33bb741bb12a223a1"
     end
   end
 
   on_linux do
     on_intel do
-      url "https://github.com/libredb/libredb-studio/releases/download/2.7.0/libredb-studio-standalone-2.7.0-linux-x64.tar.gz"
-      sha256 "d0dd608bcefb47849841782f5b9dfd1df6ed471e29ef4d09b8221fc4fab4c2ef"
+      url "https://github.com/libredb/libredb-studio/releases/download/2.8.0/libredb-studio-standalone-2.8.0-linux-x64.tar.gz"
+      sha256 "ed4670ea073c76ab8057b46eced25b814ba7b6d221535d27c934c9c2718da8df"
     end
     on_arm do
-      url "https://github.com/libredb/libredb-studio/releases/download/2.7.0/libredb-studio-standalone-2.7.0-linux-arm64.tar.gz"
-      sha256 "90ad2cb01994805c6ca1ca7c4120b3c40ae4ad4df673b87beca573a0c9118578"
+      url "https://github.com/libredb/libredb-studio/releases/download/2.8.0/libredb-studio-standalone-2.8.0-linux-arm64.tar.gz"
+      sha256 "39612028511baa03564ab1ca66d3b701d8664644c8b9ebb8be44fd1005ea6355"
     end
   end
 
@@ -96,6 +96,27 @@ class LibredbStudio < Formula
       if [ -z "${STORAGE_SQLITE_PATH:-}" ]; then
         export STORAGE_SQLITE_PATH="#{var}/libredb-studio/libredb-storage.db"
       fi
+      # A direct run keeps its data in that file, as the service does, so an
+      # administrator can change the settings on Admin, Settings. An operator's
+      # value, STORAGE_PROVIDER=local included, is kept.
+      if [ -z "${STORAGE_PROVIDER:-}" ]; then
+        export STORAGE_PROVIDER=sqlite
+      fi
+      # A direct run serves the person who started it, who owns the files a
+      # statement would reach, so the SQL of an administrator may open them.
+      # The service block below sets database, the default of the server, and
+      # under a systemd unit (on Linux) an unset value stays so; an operator's
+      # value is kept. INVOCATION_ID alone names no unit, since a terminal of a
+      # desktop session can hand it on, as Ptyxis does: a run there has a
+      # controlling terminal and is in a scope, not in a service
+      # (packaging/linux/libredb-studio says more).
+      started_by_unit=${INVOCATION_ID:+1}
+      if [ -n "$started_by_unit" ] && (: </dev/tty) 2>/dev/null; then
+        case "$(cat /proc/self/cgroup)" in *.scope) started_by_unit= ;; esac
+      fi
+      if [ -z "$started_by_unit" ] && [ -z "${LIBREDB_ADMIN_FILE_ACCESS:-}" ]; then
+        export LIBREDB_ADMIN_FILE_ACCESS=full
+      fi
       # The agent's run history lies beside the storage database: the server's
       # own default, .workflow-data, would resolve inside the versioned keg and
       # be gone after a `brew upgrade`.
@@ -138,9 +159,8 @@ class LibredbStudio < Formula
 
   # brew services start libredb-studio: serve on the default port with the
   # server-side storage database under var (server.js chdirs into the payload,
-  # so a relative STORAGE_SQLITE_PATH would otherwise land inside the keg).
-  # STORAGE_PROVIDER must be set explicitly - the app defaults to
-  # browser-local storage otherwise - mirroring the systemd unit and the snap.
+  # so a relative STORAGE_SQLITE_PATH would otherwise land inside the keg),
+  # mirroring the systemd unit and the snap.
   service do
     run [opt_bin/"libredb-studio"]
     keep_alive false
@@ -151,6 +171,7 @@ class LibredbStudio < Formula
     # HOSTNAME keeps the service loopback-only (local-first); run the binary
     # manually with LIBREDB_BIND=0.0.0.0 or use a reverse proxy to expose it.
     environment_variables STORAGE_PROVIDER: "sqlite",
+                          LIBREDB_ADMIN_FILE_ACCESS: "database",
                           STORAGE_SQLITE_PATH: var/"libredb-studio/libredb-storage.db",
                           HOSTNAME: "127.0.0.1"
   end
